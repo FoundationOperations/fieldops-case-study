@@ -1,0 +1,80 @@
+{
+  "case_study": "FieldOps",
+  "fictional": true,
+  "tenant": {
+    "name": "Northstar Repair Cooperative",
+    "domain": "northstar-repair.example",
+    "contact": "operations@northstar-repair.example"
+  },
+  "authority": {
+    "operational": [
+      "service_request",
+      "service_job",
+      "work_event"
+    ],
+    "external_reference_only": [
+      "accounting_record",
+      "payment_status",
+      "message_delivery",
+      "warranty_case"
+    ]
+  },
+  "states": [
+    "requested",
+    "accepted",
+    "in_progress",
+    "awaiting_external",
+    "ready_for_review",
+    "closed"
+  ],
+  "transitions": [
+    {
+      "from": "requested",
+      "to": "accepted",
+      "actor": "operator",
+      "guard": "scope_is_reviewed",
+      "effect": "record_acceptance_event"
+    },
+    {
+      "from": "accepted",
+      "to": "in_progress",
+      "actor": "operator",
+      "guard": "work_is_authorized",
+      "effect": "record_work_started_event"
+    },
+    {
+      "from": "in_progress",
+      "to": "awaiting_external",
+      "actor": "operator",
+      "guard": "external_fact_is_required",
+      "effect": "record_reference_and_unknown_status"
+    },
+    {
+      "from": "awaiting_external",
+      "to": "in_progress",
+      "actor": "reconciler",
+      "guard": "external_fact_is_observed",
+      "effect": "record_reconciliation_event"
+    },
+    {
+      "from": "in_progress",
+      "to": "ready_for_review",
+      "actor": "operator",
+      "guard": "planned_work_is_recorded",
+      "effect": "record_review_requested_event"
+    },
+    {
+      "from": "ready_for_review",
+      "to": "closed",
+      "actor": "reviewer",
+      "guard": "closure_checks_pass",
+      "effect": "record_closure_event"
+    }
+  ],
+  "invariants": [
+    "every_state_change_appends_a_work_event",
+    "external_status_is_marked_as_observed_not_authoritative",
+    "realtime_delivery_is_not_the_only_copy_of_state",
+    "closure_does_not_imply_external_financial_settlement"
+  ]
+}
