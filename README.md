@@ -5,10 +5,31 @@ independent service business. The workflow, names, records, and schema in this
 repository are fictional. They illustrate design decisions; they are not a
 deployable copy of a private system.
 
-This is a new public edition describing lessons from an internally used private
+This is a public edition describing lessons from an internally used private
 tool, not a republished or sanitized copy of that tool.
 
 Published by Eric Diaz through Foundation Operations LLC.
+
+## Walkthrough · When can a job close?
+
+A technician has finished a repair, but a warranty provider has yet to
+confirm a claim. In this fictional example, the operator records the claim
+reference and marks its status unknown. The job waits for evidence.
+
+```mermaid
+flowchart TD
+    A[Work in progress] -->|Missing external fact| B[Awaiting external]
+    B -->|Record observed status| A
+    A -->|Planned work recorded| C[Ready for review]
+    C -->|Closure checks pass| D[Closed]
+```
+
+Once the reconciler records the provider's response, work resumes. The
+operator records the completed work and requests review. A reviewer can
+close the job when the checks pass. The provider still owns the claim,
+and closing the job says nothing about financial settlement.
+
+[Follow the transitions](samples/workflow.json) · [Inspect the schema](samples/schema.sql)
 
 ## Service-business scope
 
